@@ -29,7 +29,7 @@ The compiled plugins will be created in `.\build\SG323_artefacts\Release\`.
 
 #### Build it (Qualcomm Snapdragon/Nvidia N1X):  
 Open a new Developer Command Prompt for Visual Studio    
-```
+```pwsh
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
 cd .\SG-323\  
 cmake --preset arm64-x
@@ -46,7 +46,7 @@ Open a terminal and install the Xcode command line tools: `xcode-select --instal
 
 #### Build it:  
 Open a new terminal and run the following commands  
-```
+```zsh
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
 cd SG-323/
 PATH="/Applications/CMake.app/Contents/bin":"$PATH"
@@ -58,7 +58,7 @@ The compiled plugins will be created in `build/SG323_artefacts/Release/`.
 ### Linux
 #### Prerequisites:  
 Open a terminal and install basic development tools as well as dependencies for JUCE.  
-```bash  
+```bash
 # Ubuntu/Debian/Linux Mint/PopOS
 sudo apt install git build-essential cmake libasound2-dev\
  libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libwebkit2gtk-4.1-dev
@@ -69,7 +69,7 @@ sudo pacman -S base-devel
 
 #### Build it:  
 Open a new terminal and run the following commands  
-```
+```bash
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
 cd SG-323/
 cmake -B build
