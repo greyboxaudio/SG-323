@@ -11,14 +11,14 @@ VST® is a registered trademark of Steinberg Media Technologies GmbH.
 You can build the VST3, CLAP, AU & LV2 releases yourself!  
 *AAX requires digital signing from PACE as well as Apple & Microsoft and can not be loaded into Pro Tools. If Pro Tools is your main DAW  you can use a third party plugin wrapper like the free Waves StudioVerse Audio Effects to load the VST3.*  
 
-### Windows 11
+### Windows 10/11
 Prerequisites:  
 Download and install Git for Windows. You can leave all the settings at default. https://git-scm.com/downloads/win  
 Download and install CMake. Make sure to check the "Add CMake to the PATH environment variable" during installation. https://cmake.org/download/#latest  
-Download and install Visual Studio 2026 Community and install the "Desktop Development with C++" workload. https://visualstudio.microsoft.com/downloads/  
+Download and install the Build Tools for Visual Studio 2026. Go to https://visualstudio.microsoft.com/downloads/, scroll to the 'All Downloads' section and expand the 'Tools for Visual Studio' section. After downloading and starting the Visual Studio Installer you need to select the 'Desktop development with C++' workload.  
 
 Build it (INTEL/AMD):  
-Open a new command prompt or PowerShell window  
+Open a new Developer Command Prompt for Visual Studio  
 ```
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
 cd .\SG-323\
@@ -27,8 +27,8 @@ cmake --build build --target ALL_BUILD --config Release
 ```
 The compiled plugins will be created in `.\build\SG323_artefacts\Release\`.   
 
-Build it (Qualcomm Snapdragon):  
-Open a new command prompt or PowerShell window  
+Build it (Qualcomm Snapdragon/Nvidia N1X):  
+Open a new Developer Command Prompt for Visual Studio    
 ```
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
 cd .\SG-323\  
@@ -41,7 +41,7 @@ The compiled plugins will be created in `.\out\build\arm64ec-x\SG323_artefacts\R
 
 ### macOS 26
 Prerequisites:  
-Download and install CMake. https://cmake.org/download/#latest  
+Download and install CMake https://cmake.org/download/#latest  
 Open a terminal and install the Xcode command line tools: `xcode-select --install`  
 
 Build it:  
@@ -55,14 +55,19 @@ cmake --build build --target ALL_BUILD --config Release
 ```
 The compiled plugins will be created in `build/SG323_artefacts/Release/`.  
 
-### Ubuntu 24.04
+### Linux
 Prerequisites:  
-Open a terminal and install basic development tools as well as dependencies for JUCE
+Open a terminal and install basic development tools as well as dependencies for JUCE.
+Ubuntu/Debian/Linux Mint/PopOS:
 ```
-apt install git build-essential cmake libasound2-dev\
+sudo apt install git build-essential cmake libasound2-dev\
  libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libwebkit2gtk-4.1-dev
 ```
-(You can find info about the JUCE dependencies on linux here: https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md)  
+Arch/Bazzite/SteamOS:
+```
+sudo pacman -S base-devel
+```
+(You can find more information about the JUCE dependencies on linux here: https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md)  
 
 Build it:  
 Open a new terminal and run the following commands  
