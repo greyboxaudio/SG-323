@@ -12,12 +12,11 @@ You can build the VST3, CLAP, AU & LV2 releases yourself!
 *AAX requires digital signing from PACE as well as Apple & Microsoft and can not be loaded into Pro Tools. If Pro Tools is your main DAW  you can use a third party plugin wrapper like the free Waves StudioVerse Audio Effects to load the VST3.*  
 
 ### Windows 10/11
-#### Prerequisites:  
+#### Prerequisites:
 Download and install Git for Windows. You can leave all the settings at default. https://git-scm.com/downloads/win  
 Download and install CMake. Make sure to check the "Add CMake to the PATH environment variable" during installation. https://cmake.org/download/#latest  
 Download and install the Build Tools for Visual Studio 2026. Go to https://visualstudio.microsoft.com/downloads/, scroll to the 'All Downloads' section and expand the 'Tools for Visual Studio' section. After downloading and starting the Visual Studio Installer you need to select the 'Desktop development with C++' workload.  
-
-#### Build it (INTEL/AMD):  
+#### Build it (INTEL/AMD):
 Open a new Developer Command Prompt for Visual Studio  
 ```
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
@@ -25,9 +24,8 @@ cd .\SG-323\
 cmake -B build
 cmake --build build --target ALL_BUILD --config Release
 ```
-The compiled plugins will be created in `.\build\SG323_artefacts\Release\`.   
-
-#### Build it (Qualcomm Snapdragon/Nvidia N1X):  
+The compiled plugins will be created in `.\build\SG323_artefacts\Release\`.  
+#### Build it (Qualcomm Snapdragon/Nvidia N1X):
 Open a new Developer Command Prompt for Visual Studio    
 ```pwsh
 git clone --recurse-submodules https://github.com/greyboxaudio/SG-323.git
@@ -37,13 +35,11 @@ cmake --build .\out\build\arm64-x\ --config Release
 cmake --preset arm64ec-x  
 cmake --build .\out\build\arm64ec-x\ --config Release   
 ```
-The compiled plugins will be created in `.\out\build\arm64ec-x\SG323_artefacts\Release\`.
-
+The compiled plugins will be created in `.\out\build\arm64ec-x\SG323_artefacts\Release\`.  
 ### macOS 26
-#### Prerequisites:  
+#### Prerequisites: 
 Download and install CMake https://cmake.org/download/#latest  
 Open a terminal and install the Xcode command line tools: `xcode-select --install`  
-
 #### Build it:  
 Open a new terminal and run the following commands  
 ```zsh
