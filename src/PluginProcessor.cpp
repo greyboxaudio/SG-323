@@ -147,10 +147,12 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     inputHighPass.reset();
     inputLowPass.prepare(spec);
     inputLowPass.reset();
-    randomHighPass.prepare(spec);
-    randomHighPass.reset();
-    randomLowPass.prepare(spec);
-    randomLowPass.reset();
+    rngHighPass1.prepare(spec);
+    rngHighPass1.reset();
+    rngLowPass1.prepare(spec);
+    rngLowPass1.reset();
+    rngLowPass2.prepare(spec);
+    rngLowPass2.reset();
     preEmphasis.prepare(spec);
     preEmphasis.reset();
     deEmphasis.prepare(spec);
@@ -265,21 +267,21 @@ int rngsus(float randomSample)
     int num2{};
     int num3{};
     int num4{};
-    if (randomSample >= 0.011f)
+    if (randomSample >= 1.57774f)
     {
-        num1 = 1;
+        num1 = 8;
     }
-    if (randomSample >= 0.0356f)
+    if (randomSample >= 0.453635f)
     {
-        num2 = 2;
+        num2 = 4;
     }
-    if (randomSample >= 0.0916f)
+    if (randomSample >= 0.17486f)
     {
-        num3 = 4;
+        num3 = 2;
     }
-    if (randomSample >= 0.317f)
+    if (randomSample >= 0.05296f)
     {
-        num4 = 8;
+        num4 = 1;
     }
     rateLevel = num1 + num2 + num3 + num4;
     return (rateLevel);
@@ -289,8 +291,9 @@ void SG323AudioProcessor::updateFilter()
 {
     *inputHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, nextHighPassValue);
     *inputLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, nextLowPassValue);
-    *randomHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 106.0f);
-    *randomLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 370.0f);
+    *rngHighPass1.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 115.0f);
+    *rngLowPass1.state = *juce::dsp::IIR::Coefficients<float>::makeLowPass(lastSampleRate, 550.0f);
+    *rngLowPass2.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 3.0f);
     *preEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(lastSampleRate, 4000.0f, 0.5f, 4.0f);
     *deEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(lastSampleRate, 4000.0f, 0.5f, 0.25f);
     *feedBackHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 22.0f);
@@ -396,8 +399,17 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     // copy & filter random Sample buffer
     randomBuffer.clear(0, 0, bufferSize);
     randomBuffer.copyFrom(0, 0, monoBuffer, 0, 0, bufferSize);
-    randomHighPass.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
-    randomLowPass.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
+    gainModule.setGainLinear(10.65);
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
+    rngLowPass1.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
+    rngHighPass1.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
+    for (int i = 0; i < bufferSize; ++i)
+    {
+        float sample = randomBuffer.getSample(0, i);
+        sample = abs(sample);
+        randomBuffer.setSample(0, i, sample);
+    }
+    rngLowPass2.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
     // pre-process input buffer
     preEmphasis.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     inputHighPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
