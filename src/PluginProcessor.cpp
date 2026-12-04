@@ -357,6 +357,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         inputHighPass.reset();
         inputLowPass.reset();
         preEmphasis.reset();
+        deEmphasis.reset();
         feedBackHighPass.reset();
         feedBackLowPass.reset();
         feedBackDip.reset();
