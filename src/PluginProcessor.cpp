@@ -412,8 +412,6 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     rngLowPass2.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
     // pre-process input buffer
     preEmphasis.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
-    inputHighPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
-    inputLowPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // sum input buffer & feedback buffer together
     abstractFifo.prepareToRead(bufferSize, start1, size1, start2, size2);
     if (size1 > 0)
@@ -425,17 +423,9 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         monoBuffer.addFrom(0, size1, fifoBuffer, 0, start2, size2);
     }
     abstractFifo.finishedRead(size1 + size2);
-    // round samples to 16bit values
-    bool vintageButtonState = *apvts.getRawParameterValue("VINTAGE");
-    if (vintageButtonState == true)
-    {
-        for (int i = 0; i < bufferSize; ++i)
-        {
-            float sample = monoBuffer.getSample(0, i);
-            sample = roundBits(sample);
-            monoBuffer.setSample(0, i, sample);
-        }
-    }
+    // apply input filters
+    inputHighPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
+    inputLowPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // generate white noise
     float noiseLevel = 0.00012f;
     float noiseLevelHalf = 0.00006f;
@@ -453,6 +443,17 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     antiAliasFirstSection.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     antiAliasSecondSection.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     antiAliasThirdSection.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
+    // round samples to 16bit values
+    bool vintageButtonState = *apvts.getRawParameterValue("VINTAGE");
+    if (vintageButtonState == true)
+    {
+        for (int i = 0; i < bufferSize; ++i)
+        {
+            float sample = monoBuffer.getSample(0, i);
+            sample = roundBits(sample);
+            monoBuffer.setSample(0, i, sample);
+        }
+    }
     // calculate & process the delay taps
     auto *data = monoBuffer.getReadPointer(0);
     for (int i = 0; i < bufferSize; i++)
