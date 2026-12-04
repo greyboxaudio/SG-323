@@ -393,7 +393,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     }
     float summingGain = 1 / totalNumInputChannels;
     gainModule.setGainLinear(summingGain);
-        gainModule.process(juce::dsp::ProcessContextReplacing<float>(inputBlock));
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(inputBlock));
     // apply input gain
     inputGainSmooth.setTargetValue(inputGainValue);
     float nextInputGainValue = inputGainSmooth.getNextValue();
@@ -653,21 +653,18 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     abstractFifo.finishedWrite(size1 + size2);
     // apply de-emphasis filter on output taps
     deEmphasis.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
-    // copy dry signal to inputBuffer
-    for (int channel = 0; channel < totalNumInputChannels; channel++)
-    {
-        inputBuffer.copyFrom(channel, 0, buffer, channel, 0, bufferSize);
-    }
-    // write output taps to main buffer
+    // write output taps  & dry signal to main buffer
+    mixSmooth.setTargetValue(mixLevel);
+    float wetLevel = mixSmooth.getNextValue();
+    float dryLevel = 1.0f - wetLevel;
+    gainModule.setGainLinear(wetLevel);
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
+    juce::dsp::AudioBlock<float> dryBlock(buffer);
+    gainModule.setGainLinear(dryLevel);
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(dryBlock)); 
     for (int channel = 0; channel < totalNumOutputChannels; ++channel)
     {
-        auto *wetSignal = outputBuffer.getReadPointer(channel);
-        auto *drySignal = inputBuffer.getReadPointer(channel);
-        mixSmooth.setTargetValue(mixLevel);
-        float wetLevel = mixSmooth.getNextValue();
-        float dryLevel = 1.0f - wetLevel;
-        buffer.copyFromWithRamp(channel, 0, drySignal, bufferSize, dryLevel, dryLevel);
-        buffer.addFromWithRamp(channel, 0, wetSignal, bufferSize, wetLevel, wetLevel);
+        buffer.addFrom(channel, 0, outputBuffer, channel, 0, bufferSize);
     }
 }
 
