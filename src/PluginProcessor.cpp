@@ -169,6 +169,12 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     antiAliasSecondSection.reset();
     antiAliasThirdSection.prepare(spec);
     antiAliasThirdSection.reset();
+    antiAlias2FirstSection.prepare(spec);
+    antiAlias2FirstSection.reset();
+    antiAlias2SecondSection.prepare(spec);
+    antiAlias2SecondSection.reset();
+    antiAlias2ThirdSection.prepare(spec);
+    antiAlias2ThirdSection.reset();
     gainModule.prepare(spec);
     gainModule.reset();
     fractionalDelay.prepare(spec);
@@ -302,6 +308,9 @@ void SG323AudioProcessor::updateFilter()
     *antiAliasFirstSection.state = juce::dsp::IIR::Coefficients<float>(s1b0, s1b1, s1b2, s1a0, s1a1, s1a2);
     *antiAliasSecondSection.state = juce::dsp::IIR::Coefficients<float>(s2b0, s2b1, s2b2, s2a0, s2a1, s2a2);
     *antiAliasThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3b0, s3b1, s3b2, s3a0, s3a1, s3a2);
+    *antiAlias2FirstSection.state = juce::dsp::IIR::Coefficients<float>(s1b0, s1b1, s1b2, s1a0, s1a1, s1a2);
+    *antiAlias2SecondSection.state = juce::dsp::IIR::Coefficients<float>(s2b0, s2b1, s2b2, s2a0, s2a1, s2a2);
+    *antiAlias2ThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3b0, s3b1, s3b2, s3a0, s3a1, s3a2);
 }
 
 void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages)
@@ -650,15 +659,19 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         fifoBuffer.copyFrom(0, start2, feedbackBuffer, 0, size1, size2);
     }
     abstractFifo.finishedWrite(size1 + size2);
+    // apply anti-aliasing filter
+    antiAlias2FirstSection.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
+    antiAlias2SecondSection.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
+    antiAlias2ThirdSection.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     // apply de-emphasis filter on output taps
     deEmphasis.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     // copy dry signal & output buffer to main buffer
     mixSmooth.setTargetValue(mixLevel);
     float wetLevel = mixSmooth.getNextValue();
     float dryLevel = 1.0f - wetLevel;
-    juce::dsp::AudioBlock<float> dryBlock(buffer);
+    juce::dsp::AudioBlock<float> audioBlock(buffer);
     gainModule.setGainLinear(dryLevel);
-    gainModule.process(juce::dsp::ProcessContextReplacing<float>(dryBlock));
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(audioBlock));
     gainModule.setGainLinear(wetLevel);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     for (int channel = 0; channel < totalNumOutputChannels; ++channel)
