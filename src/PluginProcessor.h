@@ -63,13 +63,10 @@ public:
 
 private:
     juce::AudioProcessorValueTreeState::ParameterLayout createParameters();
-    juce::AudioBuffer<float> inputBuffer;
     juce::AudioBuffer<float> monoBuffer;
     juce::AudioBuffer<float> randomBuffer;
     juce::AudioBuffer<float> feedbackBuffer;
     juce::AudioBuffer<float> outputBuffer;
-    juce::AudioBuffer<float> noiseBuffer;
-    juce::AudioBuffer<float> bitBuffer;
 
     const int fifoBufferSize = 8192;
     juce::AbstractFifo abstractFifo{fifoBufferSize};
