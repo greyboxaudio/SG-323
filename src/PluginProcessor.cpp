@@ -644,6 +644,15 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         }
     }
     // pre-process feedback buffer
+    if (vintageButtonState == true)
+    {
+        for (int i = 0; i < bufferSize; ++i)
+        {
+            float sample = feedbackBuffer.getSample(0, i);
+            sample = roundBits(sample);
+            feedbackBuffer.setSample(0, i, sample);
+        }
+    }
     juce::dsp::AudioBlock<float> feedbackBlock(feedbackBuffer);
     feedBackHighPass.process(juce::dsp::ProcessContextReplacing<float>(feedbackBlock));
     feedBackLowPass.process(juce::dsp::ProcessContextReplacing<float>(feedbackBlock));
@@ -659,6 +668,19 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         fifoBuffer.copyFrom(0, start2, feedbackBuffer, 0, size1, size2);
     }
     abstractFifo.finishedWrite(size1 + size2);
+    // process output taps
+    if (vintageButtonState == true)
+    {
+        for (int channel = 0; channel < totalNumOutputChannels; ++channel)
+        {
+            for (int i = 0; i < bufferSize; ++i)
+            {
+                float sample = outputBuffer.getSample(channel, i);
+                sample = roundBits(sample);
+                outputBuffer.setSample(channel, i, sample);
+            }
+        }
+    }
     // apply anti-aliasing filter
     antiAlias2FirstSection.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     antiAlias2SecondSection.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
