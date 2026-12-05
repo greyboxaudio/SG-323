@@ -13,7 +13,7 @@ public:
         g.setColour(Colours::green.darker(0.5f));
         if (level >= ceiling2)
         {
-            g.setColour(Colours::green);
+            g.setColour(Colours::green.brighter(0.5f));
         }
         if (level >= ceiling1)
         {
@@ -33,5 +33,5 @@ private:
     float level{};
     const float ceiling0{0.0f};
     const float ceiling1{-6.0f};
-    const float ceiling2{-60.0f};
+    const float ceiling2{-36.0f};
 };
