@@ -406,6 +406,8 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     float nextInputGainValue = inputGainSmooth.getNextValue();
     gainModule.setGainLinear(nextInputGainValue);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
+    // get peak level
+    summedPeakLevel = Decibels::gainToDecibels(monoBuffer.getMagnitude(0,bufferSize));
     // copy & filter random Sample buffer
     randomBuffer.clear(0, 0, bufferSize);
     randomBuffer.copyFrom(0, 0, monoBuffer, 0, 0, bufferSize);
@@ -735,6 +737,11 @@ void SG323AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
         if (xmlState->hasTagName(apvts.state.getType()))
             apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
 }
+
+float SG323AudioProcessor::getPeakValue() const{
+    return summedPeakLevel;
+}
+
 
 //==============================================================================
 // This creates new instances of the plugin..

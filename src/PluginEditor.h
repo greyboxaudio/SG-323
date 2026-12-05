@@ -11,12 +11,14 @@
 #include "style.h"
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
+#include "MeterLamp.h"
 
 //==============================================================================
 /***/
 
 class SG323AudioProcessorEditor : public juce::AudioProcessorEditor,
-                                  public juce::Button::Listener
+                                  public juce::Button::Listener,
+                                  public juce::Timer
 {
 public:
   SG323AudioProcessorEditor(SG323AudioProcessor &);
@@ -27,6 +29,8 @@ public:
   void resized() override;
 
   void buttonClicked(juce::Button *button) override;
+
+  void timerCallback() override;
 
 private:
   // This reference is provided as a quick way for your editor to
@@ -64,6 +68,8 @@ private:
   juce::Colour stargateBeige = juce::Colour(179, 148, 118);
   juce::Colour stargateBlue = juce::Colour(0, 102, 179);
   juce::Colour stargateDark = juce::Colour(35, 37, 35);
+
+  lamp levelMeter;
 
   juce::Image companyLogo;
   CustomTextButton customTextButton;

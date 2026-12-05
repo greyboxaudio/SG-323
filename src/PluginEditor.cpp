@@ -199,6 +199,9 @@ SG323AudioProcessorEditor::SG323AudioProcessorEditor(SG323AudioProcessor &p)
   whiteKnob.setFontSize(fontSizeRegularScaled);
   redKnob.setFontSize(fontSizeRegularScaled);
 
+  addAndMakeVisible(levelMeter);
+  startTimerHz(60);
+
   // Make sure that before the constructor has finished, you've set the
   // editor's size to whatever you need it to be.
   setSize(static_cast<int>(defaultWidth * editorScale), static_cast<int>(defaultHeight * editorScale));
@@ -298,6 +301,7 @@ void SG323AudioProcessorEditor::resized()
   // place footer elements
   reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
   reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
+  levelMeter.setBounds(footerArea0.removeFromLeft(sliderWidth));
 }
 
 void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
@@ -355,4 +359,10 @@ void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
       resizeButton.setButtonText("100%");
     }
   }
+}
+
+void SG323AudioProcessorEditor::timerCallback()
+{
+    levelMeter.setLevel(audioProcessor.getPeakValue());
+    levelMeter.repaint();
 }
