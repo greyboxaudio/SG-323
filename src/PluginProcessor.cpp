@@ -206,24 +206,12 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
         IIR_sr = 5;
     }
     int IIR_base = IIR_sr * 18;
-    s1b0 = static_cast<float>(ellipticCoefficients[IIR_base]);
-    s1b1 = static_cast<float>(ellipticCoefficients[IIR_base + 1]);
-    s1b2 = static_cast<float>(ellipticCoefficients[IIR_base + 2]);
-    s1a0 = static_cast<float>(ellipticCoefficients[IIR_base + 3]);
-    s1a1 = static_cast<float>(ellipticCoefficients[IIR_base + 4]);
-    s1a2 = static_cast<float>(ellipticCoefficients[IIR_base + 5]);
-    s2b0 = static_cast<float>(ellipticCoefficients[IIR_base + 6]);
-    s2b1 = static_cast<float>(ellipticCoefficients[IIR_base + 7]);
-    s2b2 = static_cast<float>(ellipticCoefficients[IIR_base + 8]);
-    s2a0 = static_cast<float>(ellipticCoefficients[IIR_base + 9]);
-    s2a1 = static_cast<float>(ellipticCoefficients[IIR_base + 10]);
-    s2a2 = static_cast<float>(ellipticCoefficients[IIR_base + 11]);
-    s3b0 = static_cast<float>(ellipticCoefficients[IIR_base + 12]);
-    s3b1 = static_cast<float>(ellipticCoefficients[IIR_base + 13]);
-    s3b2 = static_cast<float>(ellipticCoefficients[IIR_base + 14]);
-    s3a0 = static_cast<float>(ellipticCoefficients[IIR_base + 15]);
-    s3a1 = static_cast<float>(ellipticCoefficients[IIR_base + 16]);
-    s3a2 = static_cast<float>(ellipticCoefficients[IIR_base + 17]);
+    for (int i = 0; i < 6; i++)
+    {
+        s1[i] = static_cast<float>(ellipticCoefficients[IIR_base + i]);
+        s2[i] = static_cast<float>(ellipticCoefficients[IIR_base + 6 + i]);
+        s3[i] = static_cast<float>(ellipticCoefficients[IIR_base + 12 + i]);
+    }
     // store write address sequence
     for (int i = 0; i < 65536; i++)
     {
@@ -317,12 +305,12 @@ void SG323AudioProcessor::updateFilter()
     *feedBackHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 22.0f);
     *feedBackLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 18000.0f);
     *feedBackDip.state = *juce::dsp::IIR::Coefficients<float>::makePeakFilter(lastSampleRate, 9000.0f, 0.5f, 0.85f);
-    *antiAliasFirstSection.state = juce::dsp::IIR::Coefficients<float>(s1b0, s1b1, s1b2, s1a0, s1a1, s1a2);
-    *antiAliasSecondSection.state = juce::dsp::IIR::Coefficients<float>(s2b0, s2b1, s2b2, s2a0, s2a1, s2a2);
-    *antiAliasThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3b0, s3b1, s3b2, s3a0, s3a1, s3a2);
-    *antiAlias2FirstSection.state = juce::dsp::IIR::Coefficients<float>(s1b0, s1b1, s1b2, s1a0, s1a1, s1a2);
-    *antiAlias2SecondSection.state = juce::dsp::IIR::Coefficients<float>(s2b0, s2b1, s2b2, s2a0, s2a1, s2a2);
-    *antiAlias2ThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3b0, s3b1, s3b2, s3a0, s3a1, s3a2);
+    *antiAliasFirstSection.state = juce::dsp::IIR::Coefficients<float>(s1[0], s1[1], s1[2], s1[3], s1[4], s1[5]);
+    *antiAliasSecondSection.state = juce::dsp::IIR::Coefficients<float>(s2[0], s2[1], s2[2], s2[3], s2[4], s2[5]);
+    *antiAliasThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3[0], s3[1], s3[2], s3[3], s3[4], s3[5]);
+    *antiAlias2FirstSection.state = juce::dsp::IIR::Coefficients<float>(s1[0], s1[1], s1[2], s1[3], s1[4], s1[5]);
+    *antiAlias2SecondSection.state = juce::dsp::IIR::Coefficients<float>(s2[0], s2[1], s2[2], s2[3], s2[4], s2[5]);
+    *antiAlias2ThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3[0], s3[1], s3[2], s3[3], s3[4], s3[5]);
 }
 
 void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages)
