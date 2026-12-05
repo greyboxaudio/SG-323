@@ -233,6 +233,18 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
         nCOLUMN = countWriteAddress(writeAddress) >> 8;
         writeAddress = countWriteAddress(writeAddress);
     };
+    auto coeffsArray = juce::dsp::FilterDesign<float>::designIIRLowpassHighOrderEllipticMethod(15000.0f,sampleRate,0.1f,-0.5f,-50.0f);
+    juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>> antiAlias;
+    antiAlias.prepare(spec);
+    antiAlias.reset();
+    /*
+    for (int i = 0; i < coeffsArray.size(); i++)
+    {
+        *antiAlias.state = *coeffsArray[i];
+        antiAlias.process(juce::dsp::ProcessContextReplacing<float>(audioBlock));
+        antiAlias.reset();
+    }
+    */
 }
 
 void SG323AudioProcessor::releaseResources()
@@ -366,6 +378,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         inputHighPass.reset();
         inputLowPass.reset();
         preEmphasis.reset();
+        deEmphasis.reset();
         feedBackHighPass.reset();
         feedBackLowPass.reset();
         feedBackDip.reset();
