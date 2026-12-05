@@ -61,6 +61,7 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     std::atomic<bool> clearButtonState;
     float getPeakValue() const;
+    float getRateLevelValue() const;
 
 private:
     juce::AudioProcessorValueTreeState::ParameterLayout createParameters();

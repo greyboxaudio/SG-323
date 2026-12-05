@@ -297,9 +297,9 @@ void SG323AudioProcessor::updateFilter()
 {
     *inputHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, nextHighPassValue);
     *inputLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, nextLowPassValue);
-    *rngHighPass1.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 115.0f);
-    *rngLowPass1.state = *juce::dsp::IIR::Coefficients<float>::makeLowPass(lastSampleRate, 550.0f);
-    *rngLowPass2.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 3.0f);
+    *rngHighPass1.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 106.0f);
+    *rngLowPass1.state = *juce::dsp::IIR::Coefficients<float>::makeLowPass(lastSampleRate, 452.0f);
+    *rngLowPass2.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 3.1f);
     *preEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(lastSampleRate, 4000.0f, 0.5f, 4.0f);
     *deEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(lastSampleRate, 4000.0f, 0.5f, 0.25f);
     *feedBackHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 22.0f);
@@ -323,7 +323,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     float adjustablePreDelay = *apvts.getRawParameterValue("PREDELAY");
     float adjustableDecay = *apvts.getRawParameterValue("DECAY") * 0.01f;
 #else
-    float inputGainValue = 1.0f;
+    float inputGainValue = 0.0f;
     float lfdecayValue = 20.0f;
     float hfdecayValue = 16000.0f;
     float mixLevel = 1.0f;
@@ -404,14 +404,12 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     // apply input gain
     inputGainSmooth.setTargetValue(inputGainValue);
     float nextInputGainValue = inputGainSmooth.getNextValue();
-    gainModule.setGainLinear(nextInputGainValue);
+    gainModule.setGainDecibels(nextInputGainValue);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
-    // get peak level
-    summedPeakLevel = Decibels::gainToDecibels(monoBuffer.getMagnitude(0,bufferSize));
     // copy & filter random Sample buffer
     randomBuffer.clear(0, 0, bufferSize);
     randomBuffer.copyFrom(0, 0, monoBuffer, 0, 0, bufferSize);
-    gainModule.setGainLinear(10.65);
+    gainModule.setGainLinear(2.45f);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
     rngLowPass1.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
     rngHighPass1.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
@@ -422,7 +420,11 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         randomBuffer.setSample(0, i, sample);
     }
     rngLowPass2.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
-    // pre-process input buffer
+    // compensate gain & get peak level
+    gainModule.setGainLinear(1.5f);
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
+    summedPeakLevel = Decibels::gainToDecibels(monoBuffer.getMagnitude(0,bufferSize));
+    // pre-process input buffer    
     preEmphasis.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // sum input buffer & feedback buffer together
     abstractFifo.prepareToRead(bufferSize, start1, size1, start2, size2);
@@ -741,6 +743,9 @@ void SG323AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 float SG323AudioProcessor::getPeakValue() const{
     return summedPeakLevel;
 }
+float SG323AudioProcessor::getRateLevelValue() const{
+    return static_cast<float>(rateLevel);
+}
 
 
 //==============================================================================
@@ -761,7 +766,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SG323AudioProcessor::createP
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("MIX", "Mix", 0.0f, 100.0f, 50.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("LFDECAY", "Low Frequency Decay", 20.0f, 480.0f, 20.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("HFDECAY", "High Frequency Decay", 3000.0f, 16000.0f, 16000.0f));
-    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("INPUT", "Input Gain", 0.0f, 2.0f, 1.0f));
+    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("INPUT", "Input Gain", -12.0f, 12.0f, 0.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterBool>("VINTAGE", "Vintage", true));
     parameters.push_back(std::make_unique<juce::AudioParameterBool>("NOISE", "Noise", true));
     return {parameters.begin(), parameters.end()};

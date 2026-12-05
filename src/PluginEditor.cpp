@@ -200,6 +200,15 @@ SG323AudioProcessorEditor::SG323AudioProcessorEditor(SG323AudioProcessor &p)
   redKnob.setFontSize(fontSizeRegularScaled);
 
   addAndMakeVisible(levelMeter);
+  addAndMakeVisible(rng1);
+  addAndMakeVisible(rng2);
+  addAndMakeVisible(rng4);
+  addAndMakeVisible(rng8);
+  levelMeter.setCeiling(-6.0f);
+  rng1.setCeiling(1.0f);
+  rng2.setCeiling(2.0f);
+  rng4.setCeiling(4.0f);
+  rng8.setCeiling(8.0f);
   startTimerHz(60);
 
   // Make sure that before the constructor has finished, you've set the
@@ -302,6 +311,10 @@ void SG323AudioProcessorEditor::resized()
   reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
   reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
   levelMeter.setBounds(footerArea0.removeFromLeft(sliderWidth));
+  rng1.setBounds(footerArea0.removeFromLeft(sliderWidth));
+  rng2.setBounds(footerArea0.removeFromLeft(sliderWidth));
+  rng4.setBounds(footerArea0.removeFromLeft(sliderWidth));
+  rng8.setBounds(footerArea0.removeFromLeft(sliderWidth));
 }
 
 void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
@@ -365,4 +378,12 @@ void SG323AudioProcessorEditor::timerCallback()
 {
     levelMeter.setLevel(audioProcessor.getPeakValue());
     levelMeter.repaint();
+    rng1.setLevel(audioProcessor.getRateLevelValue());
+    rng1.repaint();
+    rng2.setLevel(audioProcessor.getRateLevelValue());
+    rng2.repaint();
+    rng4.setLevel(audioProcessor.getRateLevelValue());
+    rng4.repaint();
+    rng8.setLevel(audioProcessor.getRateLevelValue());
+    rng8.repaint();
 }

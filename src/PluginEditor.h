@@ -70,6 +70,10 @@ private:
   juce::Colour stargateDark = juce::Colour(35, 37, 35);
 
   lamp levelMeter;
+  lamp rng1;
+  lamp rng2;
+  lamp rng4;
+  lamp rng8;
 
   juce::Image companyLogo;
   CustomTextButton customTextButton;
