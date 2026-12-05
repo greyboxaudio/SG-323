@@ -8,20 +8,30 @@ public:
     void paint(Graphics& g) override
     {
         auto bounds = getLocalBounds().toFloat();
-        g.setColour(Colours::green);
-        if (level >= ceiling)
+        g.setColour(juce::Colour(25, 25, 25));
+        g.fillEllipse(bounds);
+        g.setColour(Colours::green.darker(0.5f));
+        if (level >= ceiling2)
+        {
+            g.setColour(Colours::green);
+        }
+        if (level >= ceiling1)
         {
             g.setColour(Colours::yellow);
         }
-        g.fillEllipse(bounds);
+        if (level >= ceiling0)
+        {
+            g.setColour(Colours::red);
+        }
+        float scalingFactor = 0.75f;
+        g.fillEllipse(juce::Rectangle<float>(bounds.getCentreX()-(bounds.getWidth()*scalingFactor*0.5f),bounds.getCentreY()-(bounds.getHeight()*scalingFactor*0.5f),bounds.getWidth()*scalingFactor,bounds.getHeight()*scalingFactor));
     }
     void setLevel(const float value){
         level = value;
     }
-    void setCeiling(const float value){
-        ceiling = value;
-    }
 private:
-    float level{-60.0f};
-    float ceiling{-12.0f};
+    float level{};
+    const float ceiling0{0.0f};
+    const float ceiling1{-6.0f};
+    const float ceiling2{-60.0f};
 };

@@ -200,7 +200,6 @@ SG323AudioProcessorEditor::SG323AudioProcessorEditor(SG323AudioProcessor &p)
   redKnob.setFontSize(fontSizeRegularScaled);
 
   addAndMakeVisible(levelMeter);
-  levelMeter.setCeiling(-6.0f);
   startTimerHz(60);
 
   // Make sure that before the constructor has finished, you've set the
@@ -261,6 +260,7 @@ void SG323AudioProcessorEditor::resized()
   auto textButtonWidth = area.getWidth() * 0.12;
   auto toggleButtonWidth = area.getWidth() * 0.12;
   auto urlButtonWidth = area.getWidth() * 0.3;
+  auto levelMeterWidth = area.getWidth() * 0.03;
   // define header & footer
   headerArea0 = area.removeFromTop(headerFooterHeight);
   footerArea0 = area.removeFromBottom(headerFooterHeight);
@@ -302,7 +302,7 @@ void SG323AudioProcessorEditor::resized()
   // place footer elements
   reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
   reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
-  levelMeter.setBounds(footerArea0.removeFromLeft(sliderWidth));
+  levelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight*0.2f));
 }
 
 void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
