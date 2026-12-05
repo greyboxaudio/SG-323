@@ -139,6 +139,8 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     predelaySmooth.reset(sampleRate, smoothSlow);
     decaySmooth.reset(sampleRate, smoothSlow);
     mixSmooth.reset(sampleRate, smoothFast);
+    summedPeakLevel.reset(sampleRate, 0.5f);
+
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sampleRate;
     spec.maximumBlockSize = samplesPerBlock;
@@ -420,10 +422,19 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         randomBuffer.setSample(0, i, sample);
     }
     rngLowPass2.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
-    // compensate gain & get peak level
+    // compensate gain
     gainModule.setGainLinear(1.5f);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
-    summedPeakLevel = Decibels::gainToDecibels(monoBuffer.getMagnitude(0,bufferSize));
+    // read peak level
+    summedPeakLevel.skip(bufferSize);
+    float magnitude = Decibels::gainToDecibels(monoBuffer.getMagnitude(0,bufferSize));
+    if (magnitude < summedPeakLevel.getCurrentValue())
+    {
+        summedPeakLevel.setTargetValue(magnitude);
+    }
+    else{
+        summedPeakLevel.setCurrentAndTargetValue(magnitude);
+    }
     // pre-process input buffer    
     preEmphasis.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // sum input buffer & feedback buffer together
@@ -741,7 +752,7 @@ void SG323AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 }
 
 float SG323AudioProcessor::getPeakValue() const{
-    return summedPeakLevel;
+    return summedPeakLevel.getCurrentValue();
 }
 float SG323AudioProcessor::getRateLevelValue() const{
     return static_cast<float>(rateLevel);
