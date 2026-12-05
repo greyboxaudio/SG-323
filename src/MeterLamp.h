@@ -10,16 +10,20 @@ public:
         auto bounds = getLocalBounds().toFloat();
         g.setColour(juce::Colour(25, 25, 25));
         g.fillEllipse(bounds);
-        g.setColour(Colours::green.darker(0.5f));
-        if (level >= ceiling2)
+        g.setColour(Colours::black);
+        if (level >= ceiling[3])
+        {
+            g.setColour(Colours::green.darker(0.5f));
+        }
+        if (level >= ceiling[2])
         {
             g.setColour(Colours::green.brighter(0.5f));
         }
-        if (level >= ceiling1)
+        if (level >= ceiling[1])
         {
             g.setColour(Colours::yellow);
         }
-        if (level >= ceiling0)
+        if (level >= ceiling[0])
         {
             g.setColour(Colours::red);
         }
@@ -29,9 +33,13 @@ public:
     void setLevel(const float value){
         level = value;
     }
+    void setReferenceLevel(const float value0, const float value1, const float value2, const float value3){
+        ceiling[0] = value0;
+        ceiling[1] = value1;
+        ceiling[2] = value2;
+        ceiling[3] = value3;
+    }
 private:
     float level{};
-    const float ceiling0{0.0f};
-    const float ceiling1{-6.0f};
-    const float ceiling2{-36.0f};
+    float ceiling[4]{};
 };

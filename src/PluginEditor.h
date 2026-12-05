@@ -65,6 +65,7 @@ private:
   juce::Colour stargateDark = juce::Colour(35, 37, 35);
 
   lamp levelMeter;
+  lamp rateLevelMeter;
 
   juce::Image companyLogo;
   CustomTextButton customTextButton;
@@ -79,6 +80,7 @@ private:
   juce::Slider predelaySlider, decaySlider;
   juce::Slider lfdecaySlider, hfdecaySlider;
   juce::Slider inputGainSlider, outputGainSlider, mixSlider;
+  juce::Slider debugSlider;
   juce::TextButton resizeButton, reverbClearButton;
   juce::ToggleButton vintageButton, noiseButton;
   juce::HyperlinkButton urlButton;
@@ -94,6 +96,7 @@ private:
   std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inputGainSliderAttachment, outputGainSliderAttachment, mixSliderAttachment;
   std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lfdecaySliderAttachment, hfdecaySliderAttachment;
   std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> predelaySliderAttachment, decaySliderAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> debugSliderAttachment;
   SG323AudioProcessor &audioProcessor;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SG323AudioProcessorEditor)

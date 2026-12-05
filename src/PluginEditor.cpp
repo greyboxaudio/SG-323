@@ -206,8 +206,18 @@ SG323AudioProcessorEditor::SG323AudioProcessorEditor(SG323AudioProcessor &p)
   whiteKnob.setFontSize(fontSizeRegularScaled);
   redKnob.setFontSize(fontSizeRegularScaled);
 
+  levelMeter.setReferenceLevel(0.0f,-6.0f,-12.0f,-36.0f);
   addAndMakeVisible(levelMeter);
+  rateLevelMeter.setReferenceLevel(8.0f,4.0f,2.0f,1.0f);
+  addAndMakeVisible(rateLevelMeter);
   startTimerHz(60);
+
+  debugSlider.setSliderStyle(juce::Slider::SliderStyle::LinearBar);
+  debugSlider.setSliderSnapsToMousePosition(false);
+  debugSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
+  debugSlider.setTextBoxIsEditable(false);
+  addAndMakeVisible(debugSlider);
+  debugSliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, "DEBUG", debugSlider);
 
   // Make sure that before the constructor has finished, you've set the
   // editor's size to whatever you need it to be.
@@ -307,9 +317,11 @@ void SG323AudioProcessorEditor::resized()
   decaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
   // place footer elements
   outputGainSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
+  debugSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
   reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
   reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
   levelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight*0.2f));
+  rateLevelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight*0.2f));
 }
 
 void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
@@ -375,4 +387,6 @@ void SG323AudioProcessorEditor::timerCallback()
 {
     levelMeter.setLevel(audioProcessor.getPeakValue());
     levelMeter.repaint();
+    rateLevelMeter.setLevel(audioProcessor.getRateLevelValue());
+    rateLevelMeter.repaint();
 }
