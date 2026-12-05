@@ -75,13 +75,11 @@ private:
 
     const float smoothFast{0.0005f};
     const float smoothSlow{0.1f};
-    const float smoothLazy{0.5f};
     juce::LinearSmoothedValue<float> inputGainSmooth{}, outputGainSmooth{};
     juce::LinearSmoothedValue<float> highPassSmooth{}, lowPassSmooth{};
     juce::LinearSmoothedValue<float> predelaySmooth{}, decaySmooth{};
     juce::LinearSmoothedValue<float> mixSmooth{};
     juce::LinearSmoothedValue<float> summedPeakLevel{};
-
 
     juce::dsp::Gain<float> gainModule;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> fractionalDelay;

@@ -138,7 +138,7 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     predelaySmooth.reset(sampleRate, smoothSlow);
     decaySmooth.reset(sampleRate, smoothSlow);
     mixSmooth.reset(sampleRate, smoothFast);
-    summedPeakLevel.reset(sampleRate, smoothLazy);
+    summedPeakLevel.reset(sampleRate, smoothSlow);
 
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sampleRate;

@@ -36,28 +36,23 @@ private:
   // This reference is provided as a quick way for your editor to
   // access the processor object that created it.
   double editorScale = 1.0;
-  int defaultWidth = 720;
-  int defaultHeight = 320;
-  float fontSizeLarge = 24.0f;
-  float fontSizeRegular = 16.0f;
+  const int defaultWidth = 720;
+  const int defaultHeight = 320;
+  const float fontSizeLarge = 24.0f;
+  const float fontSizeRegular = 16.0f;
+  const int textBoxWidth = 100;
+  const int textBoxHeight = 20;
   float fontSizeLargeScaled{};
   float fontSizeRegularScaled{};
-  int textBoxWidth = 100;
-  int textBoxHeight = 20;
   int textBoxWidthScaled{};
   int textBoxHeightScaled{};
 
-  juce::Rectangle<int> headerArea0;
-  juce::Rectangle<int> headerArea1;
-  juce::Rectangle<int> footerArea0;
-  juce::Rectangle<int> footerArea1;
-  juce::Rectangle<int> mainArea0;
-  juce::Rectangle<int> mainArea1;
+  juce::Rectangle<int> headerArea0, headerArea1;
+  juce::Rectangle<int> footerArea0, footerArea1;
+  juce::Rectangle<int> mainArea0, mainArea1;
   juce::Rectangle<int> labelArea0;
   juce::Rectangle<int> imageArea0;
-  juce::Rectangle<int> textArea0;
-  juce::Rectangle<int> textArea1;
-  juce::Rectangle<int> textArea2;
+  juce::Rectangle<int> textArea0, textArea1, textArea2;
   juce::Rectangle<int> comboBoxArea0;
 
   juce::Colour stargateBgDark = juce::Colour(70, 74, 70);
@@ -88,12 +83,9 @@ private:
   juce::ToggleButton vintageButton, noiseButton;
   juce::HyperlinkButton urlButton;
 
-  juce::Label predelayLabel;
-  juce::Label decayLabel;
-  juce::Label mixLabel;
-  juce::Label lfdecayLabel;
-  juce::Label hfdecayLabel;
-  juce::Label inputGainLabel;
+  juce::Label predelayLabel, decayLabel;
+  juce::Label lfdecayLabel, hfdecayLabel;
+  juce::Label inputGainLabel, mixLabel;
 
   ApplicationProperties applicationProperties;
 
