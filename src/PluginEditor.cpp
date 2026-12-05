@@ -125,6 +125,13 @@ SG323AudioProcessorEditor::SG323AudioProcessorEditor(SG323AudioProcessor &p)
   inputGainLabel.setJustificationType(juce::Justification::centred);
   inputGainLabel.setLookAndFeel(&customKnobLabel);
 
+  outputGainSlider.setSliderStyle(juce::Slider::SliderStyle::LinearBar);
+  outputGainSlider.setSliderSnapsToMousePosition(false);
+  outputGainSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
+  outputGainSlider.setTextBoxIsEditable(false);
+  addAndMakeVisible(outputGainSlider);
+  outputGainSliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, "OUTPUT", outputGainSlider);
+
   lfdecaySlider.setSliderStyle(juce::Slider::SliderStyle::RotaryVerticalDrag);
   lfdecaySlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
   lfdecaySlider.setTextBoxIsEditable(true);
@@ -260,7 +267,6 @@ void SG323AudioProcessorEditor::resized()
   auto textButtonWidth = area.getWidth() * 0.12;
   auto toggleButtonWidth = area.getWidth() * 0.12;
   auto urlButtonWidth = area.getWidth() * 0.3;
-  auto levelMeterWidth = area.getWidth() * 0.03;
   // define header & footer
   headerArea0 = area.removeFromTop(headerFooterHeight);
   footerArea0 = area.removeFromBottom(headerFooterHeight);
@@ -300,6 +306,7 @@ void SG323AudioProcessorEditor::resized()
   predelaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
   decaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
   // place footer elements
+  outputGainSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
   reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
   reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
   levelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight*0.2f));
@@ -325,6 +332,7 @@ void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
       customToggleButton.setFontSize(fontSizeRegularScaled);
       customKnobLabel.setFontSize(fontSizeRegularScaled);
       inputGainSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
+      outputGainSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
       lfdecaySlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
       hfdecaySlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
       mixSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
@@ -348,6 +356,7 @@ void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
       customToggleButton.setFontSize(fontSizeRegularScaled);
       customKnobLabel.setFontSize(fontSizeRegularScaled);
       inputGainSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
+      outputGainSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
       lfdecaySlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
       hfdecaySlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
       mixSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);

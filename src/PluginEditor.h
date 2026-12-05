@@ -81,16 +81,11 @@ private:
   CustomKnobLabel customKnobLabel;
 
   juce::ComboBox programBox;
-  juce::Slider predelaySlider;
-  juce::Slider decaySlider;
-  juce::Slider mixSlider;
-  juce::Slider lfdecaySlider;
-  juce::Slider hfdecaySlider;
-  juce::Slider inputGainSlider;
-  juce::TextButton resizeButton;
-  juce::TextButton reverbClearButton;
-  juce::ToggleButton vintageButton;
-  juce::ToggleButton noiseButton;
+  juce::Slider predelaySlider, decaySlider;
+  juce::Slider lfdecaySlider, hfdecaySlider;
+  juce::Slider inputGainSlider, outputGainSlider, mixSlider;
+  juce::TextButton resizeButton, reverbClearButton;
+  juce::ToggleButton vintageButton, noiseButton;
   juce::HyperlinkButton urlButton;
 
   juce::Label predelayLabel;
@@ -102,15 +97,11 @@ private:
 
   ApplicationProperties applicationProperties;
 
+  std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> vintageButtonAttachment, noiseButtonAttachment;
   std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> programBoxAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> decaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> predelaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixSliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lfdecaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> hfdecaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inputGainSliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> vintageButtonAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> noiseButtonAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inputGainSliderAttachment, outputGainSliderAttachment, mixSliderAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lfdecaySliderAttachment, hfdecaySliderAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> predelaySliderAttachment, decaySliderAttachment;
   SG323AudioProcessor &audioProcessor;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SG323AudioProcessorEditor)

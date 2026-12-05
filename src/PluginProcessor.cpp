@@ -131,15 +131,14 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     auto delayBufferSize = sampleRate * 2.048;
     // set up filters
     lastSampleRate = static_cast<float>(sampleRate);
-    float smoothSlow{0.1f};
-    float smoothFast{0.0005f};
     inputGainSmooth.reset(sampleRate, smoothFast);
+    outputGainSmooth.reset(sampleRate, smoothFast);
     highPassSmooth.reset(sampleRate, smoothFast);
     lowPassSmooth.reset(sampleRate, smoothFast);
     predelaySmooth.reset(sampleRate, smoothSlow);
     decaySmooth.reset(sampleRate, smoothSlow);
     mixSmooth.reset(sampleRate, smoothFast);
-    summedPeakLevel.reset(sampleRate, 0.5f);
+    summedPeakLevel.reset(sampleRate, smoothLazy);
 
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sampleRate;
@@ -319,6 +318,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
 {
 #ifndef IS_DEMO
     float inputGainValue = *apvts.getRawParameterValue("INPUT");
+    float outputGainValue = *apvts.getRawParameterValue("OUTPUT");
     float lfdecayValue = *apvts.getRawParameterValue("LFDECAY");
     float hfdecayValue = *apvts.getRawParameterValue("HFDECAY");
     float mixLevel = *apvts.getRawParameterValue("MIX") * 0.01f;
@@ -712,6 +712,11 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(audioBlock));
     gainModule.setGainLinear(wetLevel);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
+    outputGainSmooth.setTargetValue(outputGainValue);
+    float nextOutputGainValue = outputGainSmooth.getNextValue();
+    gainModule.setGainDecibels(nextOutputGainValue);
+    gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
+
     for (int channel = 0; channel < totalNumOutputChannels; ++channel)
     {
         buffer.addFrom(channel, 0, outputBuffer, channel, 0, bufferSize);
@@ -778,6 +783,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SG323AudioProcessor::createP
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("LFDECAY", "Low Frequency Decay", 20.0f, 480.0f, 20.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("HFDECAY", "High Frequency Decay", 3000.0f, 16000.0f, 16000.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("INPUT", "Input Gain", -12.0f, 12.0f, 0.0f));
+    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("OUTPUT", "Output Gain", -12.0f, 12.0f, 0.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterBool>("VINTAGE", "Vintage", true));
     parameters.push_back(std::make_unique<juce::AudioParameterBool>("NOISE", "Noise", true));
     return {parameters.begin(), parameters.end()};
