@@ -25,7 +25,7 @@ juce::String bodyText2 = "SG-323 DIGITAL REVERBERATOR";
 juce::String url = "https://store.greyboxaudio.com/products/sg-323-reverb";
 juce::String urlButtonText = "BUY NOW!";
 juce::String bodyText1 = "SG-323 DEMO";
-juce::String bodyText2 = "ALL KNOBS ARE DISABLED";
+juce::String bodyText2 = "RECALL IS DISABLED";
 #endif
 
 //==============================================================================

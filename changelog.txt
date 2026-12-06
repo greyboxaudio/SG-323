@@ -5,6 +5,7 @@
     added additional quantization & antialias-filtering for the output signal
     recalibrated internal gain structure
     internal optimizations
+    demo is fully functional but does not save parameters
 
 1.2.0
     improved UI performance

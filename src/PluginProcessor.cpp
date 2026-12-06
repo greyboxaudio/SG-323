@@ -320,7 +320,6 @@ void SG323AudioProcessor::updateFilter()
 
 void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages)
 {
-#ifndef IS_DEMO
     float inputGainValue = *apvts.getRawParameterValue("INPUT");
     float outputGainValue = *apvts.getRawParameterValue("OUTPUT");
     float lfdecayValue = *apvts.getRawParameterValue("LFDECAY");
@@ -328,14 +327,6 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     float mixLevel = *apvts.getRawParameterValue("MIX") * 0.01f;
     float adjustablePreDelay = *apvts.getRawParameterValue("PREDELAY");
     float adjustableDecay = *apvts.getRawParameterValue("DECAY") * 0.01f;
-#else
-    float inputGainValue = 0.0f;
-    float lfdecayValue = 20.0f;
-    float hfdecayValue = 16000.0f;
-    float mixLevel = 1.0f;
-    float adjustablePreDelay = 0.0f;
-    float adjustableDecay = 0.7f;
-#endif
 
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels = getTotalNumInputChannels();
@@ -751,16 +742,19 @@ juce::AudioProcessorEditor *SG323AudioProcessor::createEditor()
 //==============================================================================
 void SG323AudioProcessor::getStateInformation(juce::MemoryBlock &destData)
 {
+    #ifndef IS_DEMO
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
     // as intermediaries to make it easy to save and load complex data.
     auto state = apvts.copyState();
     std::unique_ptr<juce::XmlElement> xml(state.createXml());
     copyXmlToBinary(*xml, destData);
+    #endif
 }
 
 void SG323AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
 {
+    #ifndef IS_DEMO
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
@@ -768,6 +762,7 @@ void SG323AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
     if (xmlState.get() != nullptr)
         if (xmlState->hasTagName(apvts.state.getType()))
             apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
+    #endif
 }
 
 float SG323AudioProcessor::getPeakValue() const
