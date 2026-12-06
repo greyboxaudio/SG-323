@@ -507,7 +507,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         float feedbackDelayGain{};
         //
         predelaySmooth.setTargetValue(adjustablePreDelay);
-        float nextPreDelayValue = predelaySmooth.getNextValue() * 0.3125f;
+        float nextPreDelayValue = predelaySmooth.getNextValue();
         int preDelayOffset = rawProgramId * 9;
         unsigned int modRateCount = rateLevel | (programId << 4);
         moddis = static_cast<bool>((modRateCountData[modRateCount] & 0x10) >> 4);
@@ -792,7 +792,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SG323AudioProcessor::createP
 
     parameters.push_back(std::make_unique<juce::AudioParameterChoice>("PROGRAM", "Program",
                                                                       juce::StringArray("Plate 1", "Plate 2", "Chamber", "Small Hall", "Hall", "Large Hall", "Cathedral", "Canyon", "Reverb 9", "Reverb A", "Reverb B", "Delay C", "Delay D", "Delay E", "Delay F", "Reverb 0"), 3));
-    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("PREDELAY", "Pre Delay", 0.0f, 320.0f, 0.0f));
+    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("PREDELAY", "Pre Delay", 0.0f, 100.0f, 0.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("DECAY", "Decay", 0.0f, 100.0f, 70.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("MIX", "Mix", 0.0f, 100.0f, 50.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("LFDECAY", "Low Frequency Decay", 20.0f, 480.0f, 20.0f));
