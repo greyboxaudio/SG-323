@@ -717,7 +717,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     outputGainSmooth.setTargetValue(outputGainValue);
     float nextOutputGainValue = outputGainSmooth.getNextValue();
-    gainModule.setGainDecibels(nextOutputGainValue + 6.0f);
+    gainModule.setGainDecibels(nextOutputGainValue + 1.0f);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     for (int channel = 0; channel < totalNumOutputChannels; ++channel)
     {

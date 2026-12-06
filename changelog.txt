@@ -2,6 +2,7 @@
     added input meter
     changed input trim to +/-12dB
     added output trim
+    the pre-delay knob has been changed back to show values from 0 to 320
     recalibrated internal gain structure
     added additional quantization & antialias-filtering for the output signal
     internal optimizations
