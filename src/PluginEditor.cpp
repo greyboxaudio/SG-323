@@ -206,18 +206,21 @@ SG323AudioProcessorEditor::SG323AudioProcessorEditor(SG323AudioProcessor &p)
   whiteKnob.setFontSize(fontSizeRegularScaled);
   redKnob.setFontSize(fontSizeRegularScaled);
 
-  levelMeter.setReferenceLevel(0.0f,-6.0f,-12.0f,-36.0f);
+  levelMeter.setReferenceLevel(0.0f, -6.0f, -12.0f, -36.0f);
   addAndMakeVisible(levelMeter);
-  rateLevelMeter.setReferenceLevel(8.0f,4.0f,2.0f,1.0f);
-  addAndMakeVisible(rateLevelMeter);
   startTimerHz(60);
 
+#ifndef DEVBUILD
+#else
   debugSlider.setSliderStyle(juce::Slider::SliderStyle::LinearBar);
   debugSlider.setSliderSnapsToMousePosition(false);
   debugSlider.setTextBoxStyle(juce::Slider::TextEntryBoxPosition::TextBoxAbove, false, textBoxWidthScaled, textBoxHeightScaled);
   debugSlider.setTextBoxIsEditable(false);
   addAndMakeVisible(debugSlider);
   debugSliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.apvts, "DEBUG", debugSlider);
+  rateLevelMeter.setReferenceLevel(8.0f, 4.0f, 2.0f, 1.0f);
+  addAndMakeVisible(rateLevelMeter);
+#endif
 
   // Make sure that before the constructor has finished, you've set the
   // editor's size to whatever you need it to be.
@@ -245,19 +248,19 @@ void SG323AudioProcessorEditor::paint(juce::Graphics &g)
   g.setFont(fontSizeRegularScaled);
   g.drawFittedText(pluginVersionText, headerArea1, juce::Justification::centredRight, 1);
   g.setFont(fontSizeLargeScaled);
-  g.drawFittedText(bodyText1, textArea1, Justification::bottomLeft,1);
-  g.drawFittedText(bodyText2, textArea2, Justification::topLeft,1);
+  g.drawFittedText(bodyText1, textArea1, Justification::bottomLeft, 1);
+  g.drawFittedText(bodyText2, textArea2, Justification::topLeft, 1);
 }
 
 void SG323AudioProcessorEditor::resized()
 {
-  // This is generally where you'll want to lay out the positions of any
-  // subcomponents in your editor..
-  #ifndef DEVBUILD
+// This is generally where you'll want to lay out the positions of any
+// subcomponents in your editor..
+#ifndef DEVBUILD
   setResizable(false, false);
-  #else
+#else
   setResizable(true, true);
-  #endif
+#endif
   if (auto *pluginProperties = applicationProperties.getCommonSettings(true))
   {
     pluginProperties->setValue("scalingFactor", editorScale);
@@ -289,7 +292,7 @@ void SG323AudioProcessorEditor::resized()
   // define text areas
   textArea0 = mainArea0.removeFromLeft(textAreaWidth);
   textArea1 = textArea0.reduced(textAreaMargin);
-  textArea2 = textArea1.removeFromBottom(textArea1.getHeight()*0.5);
+  textArea2 = textArea1.removeFromBottom(textArea1.getHeight() * 0.5);
   // define combobox area
   comboBoxArea0 = mainArea0;
   // remove some space for the slider labels
@@ -302,11 +305,11 @@ void SG323AudioProcessorEditor::resized()
   resizeButton.changeWidthToFitText();
   vintageButton.setBounds(headerArea1.removeFromLeft(toggleButtonWidth));
   noiseButton.setBounds(headerArea1.removeFromLeft(toggleButtonWidth));
-  urlButton.setSize(urlButtonWidth,headerFooterHeight);
+  urlButton.setSize(urlButtonWidth, headerFooterHeight);
   urlButton.changeWidthToFitText();
   urlButton.setBoundsToFit(headerArea0.reduced(headerFooterMargin), 36, true);
   // place combobox
-  programBox.setSize(comboBoxWidth,comboBoxHeight);
+  programBox.setSize(comboBoxWidth, comboBoxHeight);
   programBox.setBoundsToFit(comboBoxArea0.reduced(textAreaMargin), 36, true);
   // place sliders
   inputGainSlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
@@ -317,11 +320,15 @@ void SG323AudioProcessorEditor::resized()
   decaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
   // place footer elements
   outputGainSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
-  debugSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
   reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
   reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
-  levelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight*0.2f));
-  rateLevelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight*0.2f));
+  levelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight * 0.2f));
+
+#ifndef DEVBUILD
+#else
+  rateLevelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight * 0.2f));
+  debugSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
+#endif
 }
 
 void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
@@ -385,8 +392,11 @@ void SG323AudioProcessorEditor::buttonClicked(juce::Button *button)
 
 void SG323AudioProcessorEditor::timerCallback()
 {
-    levelMeter.setLevel(audioProcessor.getPeakValue());
-    levelMeter.repaint();
-    rateLevelMeter.setLevel(audioProcessor.getRateLevelValue());
-    rateLevelMeter.repaint();
+  levelMeter.setLevel(audioProcessor.getPeakValue());
+  levelMeter.repaint();
+#ifndef DEVBUILD
+#else
+  rateLevelMeter.setLevel(audioProcessor.getRateLevelValue());
+  rateLevelMeter.repaint();
+#endif
 }

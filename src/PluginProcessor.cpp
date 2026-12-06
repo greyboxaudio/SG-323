@@ -143,6 +143,7 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sampleRate;
     spec.maximumBlockSize = samplesPerBlock;
+    // assuming that outputchannels >= inputchannels
     spec.numChannels = getTotalNumOutputChannels();
     inputHighPass.prepare(spec);
     inputHighPass.reset();
@@ -222,11 +223,12 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
         nCOLUMN = countWriteAddress(writeAddress) >> 8;
         writeAddress = countWriteAddress(writeAddress);
     };
-    auto coeffsArray = juce::dsp::FilterDesign<float>::designIIRLowpassHighOrderEllipticMethod(15000.0f,sampleRate,0.1f,-0.5f,-50.0f);
+    /*
+    // attempt at crating the elliptic filters automatically
+    auto coeffsArray = juce::dsp::FilterDesign<float>::designIIRLowpassHighOrderEllipticMethod(15000.0f, sampleRate, 0.1f, -0.5f, -50.0f);
     juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>> antiAlias;
     antiAlias.prepare(spec);
     antiAlias.reset();
-    /*
     for (int i = 0; i < coeffsArray.size(); i++)
     {
         *antiAlias.state = *coeffsArray[i];
@@ -429,15 +431,16 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // read peak level
     summedPeakLevel.skip(bufferSize);
-    float magnitude = Decibels::gainToDecibels(monoBuffer.getMagnitude(0,bufferSize));
+    float magnitude = Decibels::gainToDecibels(monoBuffer.getMagnitude(0, bufferSize));
     if (magnitude < summedPeakLevel.getCurrentValue())
     {
         summedPeakLevel.setTargetValue(magnitude);
     }
-    else{
+    else
+    {
         summedPeakLevel.setCurrentAndTargetValue(magnitude);
     }
-    // pre-process input buffer    
+    // pre-process input buffer
     preEmphasis.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // sum input buffer & feedback buffer together
     abstractFifo.prepareToRead(bufferSize, start1, size1, start2, size2);
@@ -468,7 +471,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
             monoBuffer.setSample(0, i, sample);
         }
     }
-        // generate white noise
+    // generate white noise
     float noiseLevel = 0.00024f;
     float noiseLevelHalf = 0.00012f;
     bool noiseButtonState = *apvts.getRawParameterValue("NOISE");
@@ -499,7 +502,6 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         unsigned int gainModContAddress = gainModContBaseAddr + 8;
         unsigned int gainAddress = gainBaseAddr + 8;
         float feedbackDelayGainMult = 0.305f;
-        //float feedbackDelayGainMult = *apvts.getRawParameterValue("DEBUG");
         float feedbackOutputSample{};
         float feedbackDelayTime{};
         float feedbackDelayGain{};
@@ -655,11 +657,13 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         outputDelayGain = outputGainArray[7] * outputDelayGainMult;
         rightOutputSample += fractionalDelay.popSample(0, outputDelayTime * lastSampleRate, true) * outputDelayGain;
         // add left channel to outputBuffer
-        outputBuffer.setSample(0, i, leftOutputSample);
+        int channel = 0;
+        outputBuffer.setSample(channel, i, leftOutputSample);
         // add right channel to outputBuffer when running in stereo
-        if (totalNumOutputChannels == 2)
+        if (totalNumOutputChannels >= 2)
         {
-            outputBuffer.setSample(1, i, rightOutputSample);
+            channel = 1;
+            outputBuffer.setSample(channel, i, rightOutputSample);
         }
     }
     // pre-process feedback buffer
@@ -690,8 +694,16 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     // process output taps
     if (vintageButtonState == true)
     {
-        for (int channel = 0; channel < totalNumOutputChannels; ++channel)
+        int channel = 0;
+        for (int i = 0; i < bufferSize; ++i)
         {
+            float sample = outputBuffer.getSample(channel, i);
+            sample = roundBits(sample);
+            outputBuffer.setSample(channel, i, sample);
+        }
+        if (totalNumOutputChannels >= 2)
+        {
+            channel = 1;
             for (int i = 0; i < bufferSize; ++i)
             {
                 float sample = outputBuffer.getSample(channel, i);
@@ -758,13 +770,14 @@ void SG323AudioProcessor::setStateInformation(const void *data, int sizeInBytes)
             apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
 }
 
-float SG323AudioProcessor::getPeakValue() const{
+float SG323AudioProcessor::getPeakValue() const
+{
     return summedPeakLevel.getCurrentValue();
 }
-float SG323AudioProcessor::getRateLevelValue() const{
+float SG323AudioProcessor::getRateLevelValue() const
+{
     return static_cast<float>(rateLevel);
 }
-
 
 //==============================================================================
 // This creates new instances of the plugin..
@@ -786,8 +799,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout SG323AudioProcessor::createP
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("HFDECAY", "High Frequency Decay", 3000.0f, 16000.0f, 16000.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("INPUT", "Input Gain", -12.0f, 12.0f, 0.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterFloat>("OUTPUT", "Output Gain", -12.0f, 12.0f, 0.0f));
-    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("DEBUG", "Debug", -1.0f, 1.0f, 0.0f));
     parameters.push_back(std::make_unique<juce::AudioParameterBool>("VINTAGE", "Vintage", true));
     parameters.push_back(std::make_unique<juce::AudioParameterBool>("NOISE", "Noise", true));
+#ifndef DEVBUILD
+#else
+    parameters.push_back(std::make_unique<juce::AudioParameterFloat>("DEBUG", "Debug", -1.0f, 1.0f, 0.0f));
+#endif
     return {parameters.begin(), parameters.end()};
 }
