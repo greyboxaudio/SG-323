@@ -289,54 +289,54 @@ void SG323AudioProcessorEditor::resized()
   auto toggleButtonWidth = area.getWidth() * 0.12;
   auto urlButtonWidth = area.getWidth() * 0.3;
   // define header & footer
-  headerArea0 = area.removeFromTop(headerFooterHeight);
-  footerArea0 = area.removeFromBottom(headerFooterHeight);
+  headerArea0 = area.removeFromTop(static_cast<int>(headerFooterHeight));
+  footerArea0 = area.removeFromBottom(static_cast<int>(headerFooterHeight));
   // add Margin to header & footer
-  headerArea1 = headerArea0.reduced(headerFooterMargin);
+  headerArea1 = headerArea0.reduced(static_cast<int>(headerFooterMargin));
   // define upper plugin area
-  mainArea0 = area.removeFromTop(pluginTopHeight);
+  mainArea0 = area.removeFromTop(static_cast<int>(pluginTopHeight));
   // define image area
-  imageArea0 = mainArea0.removeFromLeft(imageWidth);
+  imageArea0 = mainArea0.removeFromLeft(static_cast<int>(imageWidth));
   // define text areas
-  textArea0 = mainArea0.removeFromLeft(textAreaWidth);
-  textArea1 = textArea0.reduced(textAreaMargin);
-  textArea2 = textArea1.removeFromBottom(textArea1.getHeight() * 0.5);
+  textArea0 = mainArea0.removeFromLeft(static_cast<int>(textAreaWidth));
+  textArea1 = textArea0.reduced(static_cast<int>(textAreaMargin));
+  textArea2 = textArea1.removeFromBottom(static_cast<int>(textArea1.getHeight() * 0.5));
   // define combobox area
   comboBoxArea0 = mainArea0;
   // remove some space for the slider labels
-  labelArea0 = area.removeFromTop(labelAreaHeight);
+  labelArea0 = area.removeFromTop(static_cast<int>(labelAreaHeight));
   // define lower plugin area
   mainArea1 = area;
   // place control elements
   // place header elements
-  resizeButton.setBounds(headerArea1.removeFromLeft(textButtonWidth));
+  resizeButton.setBounds(headerArea1.removeFromLeft(static_cast<int>(textButtonWidth)));
   resizeButton.changeWidthToFitText();
-  vintageButton.setBounds(headerArea1.removeFromLeft(toggleButtonWidth));
-  noiseButton.setBounds(headerArea1.removeFromLeft(toggleButtonWidth));
-  urlButton.setSize(urlButtonWidth, headerFooterHeight);
+  vintageButton.setBounds(headerArea1.removeFromLeft(static_cast<int>(toggleButtonWidth)));
+  noiseButton.setBounds(headerArea1.removeFromLeft(static_cast<int>(toggleButtonWidth)));
+  urlButton.setSize(static_cast<int>(urlButtonWidth), static_cast<int>(headerFooterHeight));
   urlButton.changeWidthToFitText();
-  urlButton.setBoundsToFit(headerArea0.reduced(headerFooterMargin), 36, true);
+  urlButton.setBoundsToFit(headerArea0.reduced(static_cast<int>(headerFooterMargin)), 36, true);
   // place combobox
-  programBox.setSize(comboBoxWidth, comboBoxHeight);
-  programBox.setBoundsToFit(comboBoxArea0.reduced(textAreaMargin), 36, true);
+  programBox.setSize(static_cast<int>(comboBoxWidth), static_cast<int>(comboBoxHeight));
+  programBox.setBoundsToFit(comboBoxArea0.reduced(static_cast<int>(textAreaMargin)), 36, true);
   // place sliders
-  inputGainSlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
-  lfdecaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
-  hfdecaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
-  mixSlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
-  predelaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
-  decaySlider.setBounds(mainArea1.removeFromLeft(sliderWidth));
+  inputGainSlider.setBounds(mainArea1.removeFromLeft(static_cast<int>(sliderWidth)));
+  lfdecaySlider.setBounds(mainArea1.removeFromLeft(static_cast<int>(sliderWidth)));
+  hfdecaySlider.setBounds(mainArea1.removeFromLeft(static_cast<int>(sliderWidth)));
+  mixSlider.setBounds(mainArea1.removeFromLeft(static_cast<int>(sliderWidth)));
+  predelaySlider.setBounds(mainArea1.removeFromLeft(static_cast<int>(sliderWidth)));
+  decaySlider.setBounds(mainArea1.removeFromLeft(static_cast<int>(sliderWidth)));
   // place footer elements
-  outputGainSlider.setSize(sliderWidth *0.5f, headerFooterHeight);
-  outputGainSlider.setBoundsToFit(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin), 36, true);
-  reverbClearButton.setSize(textButtonWidth, headerFooterHeight);
-  reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(sliderWidth).reduced(headerFooterMargin), 36, true);
-  levelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight * 0.2f));
+  outputGainSlider.setSize(static_cast<int>(sliderWidth *0.5f), static_cast<int>(headerFooterHeight));
+  outputGainSlider.setBoundsToFit(footerArea0.removeFromLeft(static_cast<int>(sliderWidth)).reduced(static_cast<int>(headerFooterMargin)), 36, true);
+  reverbClearButton.setSize(static_cast<int>(textButtonWidth), static_cast<int>(headerFooterHeight));
+  reverbClearButton.setBoundsToFit(footerArea0.removeFromRight(static_cast<int>(sliderWidth)).reduced(static_cast<int>(headerFooterMargin)), 36, true);
+  levelMeter.setBounds(labelArea0.removeFromLeft(static_cast<int>(labelAreaHeight)).reduced(static_cast<int>(labelAreaHeight * 0.2f)));
 
 #ifndef DEVBUILD
 #else
-  rateLevelMeter.setBounds(labelArea0.removeFromLeft(labelAreaHeight).reduced(labelAreaHeight * 0.2f));
-  debugSlider.setBounds(footerArea0.removeFromLeft(sliderWidth).reduced(headerFooterMargin));
+  rateLevelMeter.setBounds(labelArea0.removeFromLeft(static_cast<int>(labelAreaHeight)).reduced(static_cast<int>(labelAreaHeight * 0.2f)));
+  debugSlider.setBounds(footerArea0.removeFromLeft(static_cast<int>(sliderWidth)).reduced(static_cast<int>(headerFooterMargin)));
 #endif
 }
 
