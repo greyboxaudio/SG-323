@@ -113,3 +113,15 @@ public:
     void setFontSize(float newSize);
     juce::Font getLabelFont(juce::Label &) override;
 };
+//==============================================================================
+class TextBoxSlider : public juce::LookAndFeel_V4
+{
+private:
+    float mTextBoxFontSize;
+public:
+    TextBoxSlider()
+    {
+    }
+    void setFontSize(float newSize);
+    juce::Font getLabelFont(juce::Label &) override;
+};

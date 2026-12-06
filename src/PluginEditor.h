@@ -74,6 +74,7 @@ private:
   WhiteKnob whiteKnob;
   RedBox redBox;
   CustomKnobLabel customKnobLabel;
+  TextBoxSlider textBoxSlider;
 
   juce::ComboBox programBox;
   juce::Slider predelaySlider, decaySlider;
@@ -86,7 +87,7 @@ private:
 
   juce::Label predelayLabel, decayLabel;
   juce::Label lfdecayLabel, hfdecayLabel;
-  juce::Label inputGainLabel, mixLabel;
+  juce::Label inputGainLabel, outputGainLabel, mixLabel;
 
   ApplicationProperties applicationProperties;
 

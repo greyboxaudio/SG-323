@@ -312,3 +312,12 @@ Font RedKnob::getLabelFont(Label &label)
 {
     return withDefaultMetrics(FontOptions(mTextBoxFontSize, Font::plain));
 }
+//==============================================================================
+void TextBoxSlider::setFontSize(float newSize)
+{
+    mTextBoxFontSize = newSize;
+}
+Font TextBoxSlider::getLabelFont(Label &label)
+{
+    return withDefaultMetrics(FontOptions(mTextBoxFontSize, Font::plain));
+}
