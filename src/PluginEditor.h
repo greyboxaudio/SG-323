@@ -11,12 +11,14 @@
 #include "style.h"
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
+#include "MeterLamp.h"
 
 //==============================================================================
 /***/
 
 class SG323AudioProcessorEditor : public juce::AudioProcessorEditor,
-                                  public juce::Button::Listener
+                                  public juce::Button::Listener,
+                                  public juce::Timer
 {
 public:
   SG323AudioProcessorEditor(SG323AudioProcessor &);
@@ -28,32 +30,29 @@ public:
 
   void buttonClicked(juce::Button *button) override;
 
+  void timerCallback() override;
+
 private:
   // This reference is provided as a quick way for your editor to
   // access the processor object that created it.
   double editorScale = 1.0;
-  int defaultWidth = 720;
-  int defaultHeight = 320;
-  float fontSizeLarge = 24.0f;
-  float fontSizeRegular = 16.0f;
+  const int defaultWidth = 720;
+  const int defaultHeight = 320;
+  const float fontSizeLarge = 24.0f;
+  const float fontSizeRegular = 16.0f;
+  const int textBoxWidth = 100;
+  const int textBoxHeight = 20;
   float fontSizeLargeScaled{};
   float fontSizeRegularScaled{};
-  int textBoxWidth = 100;
-  int textBoxHeight = 20;
   int textBoxWidthScaled{};
   int textBoxHeightScaled{};
 
-  juce::Rectangle<int> headerArea0;
-  juce::Rectangle<int> headerArea1;
-  juce::Rectangle<int> footerArea0;
-  juce::Rectangle<int> footerArea1;
-  juce::Rectangle<int> mainArea0;
-  juce::Rectangle<int> mainArea1;
+  juce::Rectangle<int> headerArea0, headerArea1;
+  juce::Rectangle<int> footerArea0, footerArea1;
+  juce::Rectangle<int> mainArea0, mainArea1;
   juce::Rectangle<int> labelArea0;
   juce::Rectangle<int> imageArea0;
-  juce::Rectangle<int> textArea0;
-  juce::Rectangle<int> textArea1;
-  juce::Rectangle<int> textArea2;
+  juce::Rectangle<int> textArea0, textArea1, textArea2;
   juce::Rectangle<int> comboBoxArea0;
 
   juce::Colour stargateBgDark = juce::Colour(70, 74, 70);
@@ -65,6 +64,8 @@ private:
   juce::Colour stargateBlue = juce::Colour(0, 102, 179);
   juce::Colour stargateDark = juce::Colour(35, 37, 35);
 
+  lamp levelMeter;
+
   juce::Image companyLogo;
   CustomTextButton customTextButton;
   CustomToggleButton customToggleButton;
@@ -73,39 +74,36 @@ private:
   WhiteKnob whiteKnob;
   RedBox redBox;
   CustomKnobLabel customKnobLabel;
+  TextBoxSlider textBoxSlider;
 
   juce::ComboBox programBox;
-  juce::Slider predelaySlider;
-  juce::Slider decaySlider;
-  juce::Slider mixSlider;
-  juce::Slider lfdecaySlider;
-  juce::Slider hfdecaySlider;
-  juce::Slider inputGainSlider;
-  juce::TextButton resizeButton;
-  juce::TextButton reverbClearButton;
-  juce::ToggleButton vintageButton;
-  juce::ToggleButton noiseButton;
+  juce::Slider predelaySlider, decaySlider;
+  juce::Slider lfdecaySlider, hfdecaySlider;
+  juce::Slider inputGainSlider, outputGainSlider, mixSlider;
+
+  juce::TextButton resizeButton, reverbClearButton;
+  juce::ToggleButton vintageButton, noiseButton;
   juce::HyperlinkButton urlButton;
 
-  juce::Label predelayLabel;
-  juce::Label decayLabel;
-  juce::Label mixLabel;
-  juce::Label lfdecayLabel;
-  juce::Label hfdecayLabel;
-  juce::Label inputGainLabel;
+  juce::Label predelayLabel, decayLabel;
+  juce::Label lfdecayLabel, hfdecayLabel;
+  juce::Label inputGainLabel, outputGainLabel, mixLabel;
 
   ApplicationProperties applicationProperties;
 
+  std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> vintageButtonAttachment, noiseButtonAttachment;
   std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> programBoxAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> decaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> predelaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixSliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lfdecaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> hfdecaySliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inputGainSliderAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> vintageButtonAttachment;
-  std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> noiseButtonAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inputGainSliderAttachment, outputGainSliderAttachment, mixSliderAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lfdecaySliderAttachment, hfdecaySliderAttachment;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> predelaySliderAttachment, decaySliderAttachment;
   SG323AudioProcessor &audioProcessor;
+
+#ifndef DEVBUILD
+#else
+  lamp rateLevelMeter;
+  juce::Slider debugSlider;
+  std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> debugSliderAttachment;
+#endif
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SG323AudioProcessorEditor)
 };

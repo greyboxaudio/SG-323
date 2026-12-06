@@ -1,3 +1,26 @@
+1.3.0
+    added input meter
+    changed input trim to +/-12dB
+    added output trim
+    added additional quantization & antialias-filtering for the output signal
+    recalibrated internal gain structure
+    internal optimizations
+    demo is fully functional but does not save parameters
+
+1.2.0
+    improved UI performance
+    changed RVBCLR button position
+    increased button visibility
+    fixed multiple font resizing issues
+    changed URL target to the release notes website
+
+1.1.1
+    fixed incorrect behaviour of Stargate 626 delay programs
+    renamed Stargate 626 programs to be less abstract
+    added a reverb clear button to clear the feedback path
+    the pre-delay knob has been changed to show values from 0 to 100
+
+
 1.1.0 / 13.01.2026
 - added programs of the Stargate 626
 
