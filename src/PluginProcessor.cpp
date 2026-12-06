@@ -234,6 +234,22 @@ void SG323AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
         antiAlias.reset();
     }
     */
+    const float shelfGain0 = 4.0f;
+    float shelfGain1 = 1.0f / shelfGain0;
+    *rngHighPass1.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(sampleRate, 106.0f);
+    *rngLowPass1.state = *juce::dsp::IIR::Coefficients<float>::makeLowPass(sampleRate, 452.0f);
+    *rngLowPass2.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(sampleRate, 3.1f);
+    *preEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(sampleRate, 4000.0f, 0.5f, shelfGain0);
+    *deEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(sampleRate, 4000.0f, 0.5f, shelfGain1);
+    *feedBackHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(sampleRate, 22.0f);
+    *feedBackLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(sampleRate, 18000.0f);
+    *feedBackDip.state = *juce::dsp::IIR::Coefficients<float>::makePeakFilter(sampleRate, 9000.0f, 0.5f, 0.85f);
+    *antiAliasFirstSection.state = juce::dsp::IIR::Coefficients<float>(s1[0], s1[1], s1[2], s1[3], s1[4], s1[5]);
+    *antiAliasSecondSection.state = juce::dsp::IIR::Coefficients<float>(s2[0], s2[1], s2[2], s2[3], s2[4], s2[5]);
+    *antiAliasThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3[0], s3[1], s3[2], s3[3], s3[4], s3[5]);
+    *antiAlias2FirstSection.state = juce::dsp::IIR::Coefficients<float>(s1[0], s1[1], s1[2], s1[3], s1[4], s1[5]);
+    *antiAlias2SecondSection.state = juce::dsp::IIR::Coefficients<float>(s2[0], s2[1], s2[2], s2[3], s2[4], s2[5]);
+    *antiAlias2ThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3[0], s3[1], s3[2], s3[3], s3[4], s3[5]);
 }
 
 void SG323AudioProcessor::releaseResources()
@@ -298,20 +314,6 @@ void SG323AudioProcessor::updateFilter()
 {
     *inputHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, nextHighPassValue);
     *inputLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, nextLowPassValue);
-    *rngHighPass1.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 106.0f);
-    *rngLowPass1.state = *juce::dsp::IIR::Coefficients<float>::makeLowPass(lastSampleRate, 452.0f);
-    *rngLowPass2.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 3.1f);
-    *preEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(lastSampleRate, 4000.0f, 0.5f, 4.0f);
-    *deEmphasis.state = *juce::dsp::IIR::Coefficients<float>::makeHighShelf(lastSampleRate, 4000.0f, 0.5f, 0.25f);
-    *feedBackHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, 22.0f);
-    *feedBackLowPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass(lastSampleRate, 18000.0f);
-    *feedBackDip.state = *juce::dsp::IIR::Coefficients<float>::makePeakFilter(lastSampleRate, 9000.0f, 0.5f, 0.85f);
-    *antiAliasFirstSection.state = juce::dsp::IIR::Coefficients<float>(s1[0], s1[1], s1[2], s1[3], s1[4], s1[5]);
-    *antiAliasSecondSection.state = juce::dsp::IIR::Coefficients<float>(s2[0], s2[1], s2[2], s2[3], s2[4], s2[5]);
-    *antiAliasThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3[0], s3[1], s3[2], s3[3], s3[4], s3[5]);
-    *antiAlias2FirstSection.state = juce::dsp::IIR::Coefficients<float>(s1[0], s1[1], s1[2], s1[3], s1[4], s1[5]);
-    *antiAlias2SecondSection.state = juce::dsp::IIR::Coefficients<float>(s2[0], s2[1], s2[2], s2[3], s2[4], s2[5]);
-    *antiAlias2ThirdSection.state = juce::dsp::IIR::Coefficients<float>(s3[0], s3[1], s3[2], s3[3], s3[4], s3[5]);
 }
 
 void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages)
@@ -451,19 +453,6 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     // apply input filters
     inputHighPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     inputLowPass.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
-    // generate white noise
-    float noiseLevel = 0.00012f;
-    float noiseLevelHalf = 0.00006f;
-    bool noiseButtonState = *apvts.getRawParameterValue("NOISE");
-    if (noiseButtonState == true)
-    {
-        for (int i = 0; i < bufferSize; ++i)
-        {
-            float sample = monoBuffer.getSample(0, i);
-            sample += (random.nextFloat() * noiseLevel) - noiseLevelHalf;
-            monoBuffer.setSample(0, i, sample);
-        }
-    }
     // apply anti-aliasing filter
     antiAliasFirstSection.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     antiAliasSecondSection.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
@@ -476,6 +465,19 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         {
             float sample = monoBuffer.getSample(0, i);
             sample = roundBits(sample);
+            monoBuffer.setSample(0, i, sample);
+        }
+    }
+        // generate white noise
+    float noiseLevel = 0.00024f;
+    float noiseLevelHalf = 0.00012f;
+    bool noiseButtonState = *apvts.getRawParameterValue("NOISE");
+    if (noiseButtonState == true)
+    {
+        for (int i = 0; i < bufferSize; ++i)
+        {
+            float sample = monoBuffer.getSample(0, i);
+            sample += (random.nextFloat() * noiseLevel) - noiseLevelHalf;
             monoBuffer.setSample(0, i, sample);
         }
     }
@@ -496,8 +498,8 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         unsigned int delayAddress = delayBaseAddr + 16;
         unsigned int gainModContAddress = gainModContBaseAddr + 8;
         unsigned int gainAddress = gainBaseAddr + 8;
-        //float feedbackDelayGainMult = -0.29f;
-        float feedbackDelayGainMult = *apvts.getRawParameterValue("DEBUG");
+        float feedbackDelayGainMult = 0.305f;
+        //float feedbackDelayGainMult = *apvts.getRawParameterValue("DEBUG");
         float feedbackOutputSample{};
         float feedbackDelayTime{};
         float feedbackDelayGain{};
@@ -715,9 +717,8 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
     outputGainSmooth.setTargetValue(outputGainValue);
     float nextOutputGainValue = outputGainSmooth.getNextValue();
-    gainModule.setGainDecibels(nextOutputGainValue);
+    gainModule.setGainDecibels(nextOutputGainValue + 6.0f);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(outputBlock));
-
     for (int channel = 0; channel < totalNumOutputChannels; ++channel)
     {
         buffer.addFrom(channel, 0, outputBuffer, channel, 0, bufferSize);
