@@ -91,7 +91,6 @@ const juce::String SG323AudioProcessor::getProgramName(int index)
 void SG323AudioProcessor::changeProgramName(int index, const juce::String &newName)
 {
 }
-
 int calculateAddress(unsigned int rowInput, unsigned int columnInput)
 {
     // calculate address row
@@ -122,33 +121,6 @@ float roundBits(float inputSample)
     int roundedSample = static_cast<int>(inputSample * 32768);
     float outputSample = static_cast<float>(roundedSample * 0.000030517578125); // = 1/32768
     return (outputSample);
-}
-
-int rngsus(float randomSample)
-{
-    int rateLevel{};
-    int num1{};
-    int num2{};
-    int num3{};
-    int num4{};
-    if (randomSample >= 1.57774f)
-    {
-        num1 = 8;
-    }
-    if (randomSample >= 0.453635f)
-    {
-        num2 = 4;
-    }
-    if (randomSample >= 0.17486f)
-    {
-        num3 = 2;
-    }
-    if (randomSample >= 0.05296f)
-    {
-        num4 = 1;
-    }
-    rateLevel = num1 + num2 + num3 + num4;
-    return (rateLevel);
 }
 
 //==============================================================================
@@ -313,6 +285,33 @@ bool SG323AudioProcessor::isBusesLayoutSupported(const BusesLayout &layouts) con
 }
 #endif
 
+int rngsus(float randomSample)
+{
+    int rateLevel{};
+    int num1{};
+    int num2{};
+    int num3{};
+    int num4{};
+    if (randomSample >= 1.57774f)
+    {
+        num1 = 8;
+    }
+    if (randomSample >= 0.453635f)
+    {
+        num2 = 4;
+    }
+    if (randomSample >= 0.17486f)
+    {
+        num3 = 2;
+    }
+    if (randomSample >= 0.05296f)
+    {
+        num4 = 1;
+    }
+    rateLevel = num1 + num2 + num3 + num4;
+    return (rateLevel);
+}
+
 void SG323AudioProcessor::updateFilter()
 {
     *inputHighPass.state = *juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass(lastSampleRate, nextHighPassValue);
@@ -351,6 +350,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     int rawProgramId = static_cast<int>(*apvts.getRawParameterValue("PROGRAM"));
     int programId = sgLookup[rawProgramId];
     // prepare audio buffers
+    monoBuffer.setSize(1, bufferSize);
     feedbackBuffer.setSize(1, bufferSize);
     randomBuffer.setSize(1, bufferSize);
     outputBuffer.setSize(totalNumOutputChannels, bufferSize);
@@ -362,9 +362,6 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         fifoBuffer.clear(0, 0, fifoBufferSize);
         inputHighPass.reset();
         inputLowPass.reset();
-        rngHighPass1.reset();
-        rngLowPass2.reset();
-        rngLowPass2.reset();
         preEmphasis.reset();
         deEmphasis.reset();
         feedBackHighPass.reset();
@@ -385,9 +382,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     nextLowPassValue = lowPassSmooth.getNextValue();
     updateFilter();
     // clear buffers
-    for (auto i = 0; i < totalNumInputChannels; ++i)
-        monoBuffer.clear(i, 0, bufferSize);
-    randomBuffer.clear(0, 0, bufferSize);
+    monoBuffer.clear(0, 0, bufferSize);
     feedbackBuffer.clear(0, 0, bufferSize);
     for (auto i = 0; i < totalNumOutputChannels; ++i)
         outputBuffer.clear(i, 0, bufferSize);
@@ -403,9 +398,6 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         gainModule.setGainLinear(summingGain);
         gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     }
-    float summingGain = 1 / totalNumInputChannels;
-    gainModule.setGainLinear(summingGain);
-    gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
     // apply input gain
     inputGainSmooth.setTargetValue(inputGainValue);
     float nextInputGainValue = inputGainSmooth.getNextValue();
@@ -500,7 +492,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         unsigned int delayAddress = delayBaseAddr + 16;
         unsigned int gainModContAddress = gainModContBaseAddr + 8;
         unsigned int gainAddress = gainBaseAddr + 8;
-        float feedbackDelayGainMult = 0.305f;
+        float feedbackDelayGainMult = -0.305f;
         float feedbackOutputSample{};
         float feedbackDelayTime{};
         float feedbackDelayGain{};
