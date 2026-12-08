@@ -11,7 +11,7 @@ VST® is a registered trademark of Steinberg Media Technologies GmbH.
 You can build the VST3, CLAP, AU & LV2 releases yourself!  
 *AAX requires digital signing from PACE as well as Apple & Microsoft and can not be loaded into Pro Tools. If Pro Tools is your main DAW  you can use a third party plugin wrapper like the free [Waves StudioVerse Audio Effects](https://www.waves.com/plugins/studioverse-audio-effects) to load the VST3.*  
 
-### Windows 10/11
+### Windows 11
 #### Prerequisites
 Download and install Git for Windows. You can leave all the settings at default. https://git-scm.com/downloads/win  
 Download and install CMake. Make sure to check the "Add CMake to the PATH environment variable" during installation. https://cmake.org/download/#latest  
@@ -36,7 +36,7 @@ cmake --preset arm64ec-x
 cmake --build .\out\build\arm64ec-x\ --config Release   
 ```
 The compiled plugins will be created in `.\out\build\arm64ec-x\SG323_artefacts\Release\`
-### macOS 26
+### macOS 27
 #### Prerequisites
 Download and install CMake https://cmake.org/download/#latest  
 Open a terminal and install the Xcode command line tools: `xcode-select --install`
@@ -55,8 +55,15 @@ The compiled plugins will be created in `build/SG323_artefacts/Release/`
 Open a terminal and install basic development tools as well as dependencies for JUCE.  
 ```bash
 # Ubuntu/Debian/Linux Mint/PopOS
-sudo apt install git build-essential cmake libasound2-dev\
- libcurl4-openssl-dev libfontconfig1-dev libfreetype-dev libwebkit2gtk-4.1-dev
+sudo apt update
+sudo apt install libasound2-dev libjack-jackd2-dev \
+    ladspa-sdk \
+    libcurl4-openssl-dev  \
+    libfreetype-dev libfontconfig1-dev \
+    libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev \
+    libwebkit2gtk-4.1-dev \
+    libegl-dev \
+    libglu1-mesa-dev mesa-common-dev
 # Arch/Bazzite/SteamOS
 sudo pacman -S base-devel
 ```
