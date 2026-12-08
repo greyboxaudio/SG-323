@@ -403,10 +403,10 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
     float nextInputGainValue = inputGainSmooth.getNextValue();
     gainModule.setGainDecibels(nextInputGainValue);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(monoBlock));
-    // copy & filter random Sample buffer
+    // copy & pre-process random Sample buffer
     randomBuffer.clear(0, 0, bufferSize);
     randomBuffer.copyFrom(0, 0, monoBuffer, 0, 0, bufferSize);
-    gainModule.setGainLinear(2.45f);
+    gainModule.setGainLinear(19.6f);
     gainModule.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
     rngLowPass1.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
     rngHighPass1.process(juce::dsp::ProcessContextReplacing<float>(randomBlock));
@@ -492,7 +492,7 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
         unsigned int delayAddress = delayBaseAddr + 16;
         unsigned int gainModContAddress = gainModContBaseAddr + 8;
         unsigned int gainAddress = gainBaseAddr + 8;
-        float feedbackDelayGainMult = 0.3f;
+        float feedbackDelayGainMult = -0.305f;
         float feedbackOutputSample{};
         float feedbackDelayTime{};
         float feedbackDelayGain{};
@@ -584,16 +584,8 @@ void SG323AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::M
             outputDelayArray[d] = feedbackDelayTime * 0.00003125f + (preDelayMod[preDelayOffset + 1 + d] * 0.01f * nextPreDelayValue);
         }
         feedbackBuffer.setSample(0, i, feedbackOutputSample);
-        // process random sample
-        float randomSample = randomBuffer.getSample(0, i);
-        if (randomSample < 0)
-        {
-            randomSample *= -1.0f;
-        }
-        // scale randomSample by a certain amount
-        float randomSampleMult = 8.0f;
-        randomSample *= randomSampleMult;
         // calculate rateLVL value
+        float randomSample = randomBuffer.getSample(0, i);
         rateLevel = rngsus(randomSample);
         // mod rate counter
         modClockOut += 1;
